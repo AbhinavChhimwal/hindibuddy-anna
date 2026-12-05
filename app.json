@@ -3,8 +3,11 @@
   "name": "HindiBuddy",
   "version": "1.0.2",
   "tagline": "A friendly conversation. A little better Hindi, every day.",
-  "description": "Open HindiBuddy and start practising conversational Hindi right away. Designed for English speakers, Buddy keeps the conversation going with short, natural Hindi replies in Devanagari, helpful Roman transliteration, English translations, and one natural follow-up question. Get gentle, optional language notes that show your original words, a clearer Hindi version, and a simple explanation. Save useful Hindi expressions to a searchable phrasebook, then bring them back into practice. Choose Beginner, Everyday, or Confident level, revisit saved chats, and export your practice data. Conversations, preferences, and saved phrases use your private Anna Storage and Anna's built-in AI.",
-  "changelog": "First release: immediate Hindi conversation practice, Devanagari + transliteration + English translation, gentle language notes, saved conversations, searchable phrasebook, and export.",
+  "description": "Open HindiBuddy and start practising conversational Hindi right away. Designed for English speakers, Buddy adapts to your message with natural Hindi replies in Devanagari, helpful Roman transliteration, English translations, and a relevant follow-up question. Get gentle, optional language notes that show your original words, a clearer Hindi version, and a simple explanation. Save useful Hindi expressions to a searchable phrasebook, then bring them back into practice. Choose Beginner, Everyday, or Confident level, revisit saved chats, and export your practice data. Tip: on Windows you can press Win + H (or use your phone keyboard's mic button on mobile) to speak naturally and practise verbally into the chat box. Conversations, preferences, and saved phrases use your private Anna Storage and Anna's built-in AI.",
+  "changelog": "First release: adaptive Hindi conversation practice, Devanagari + transliteration + English translation, gentle language notes, saved conversations, searchable phrasebook, and export.",
   "category": "education",
-  "logo_file": "listing-assets/hindibuddy-logo.png"
+  "logo_file": "listing-assets/hindibuddy-logo.png",
+  "homepage_url": "https://github.com/AbhinavChhimwal/hindibuddy-anna",
+  "support_url": "https://github.com/AbhinavChhimwal/hindibuddy-anna/issues",
+  "privacy_url": "https://github.com/AbhinavChhimwal/hindibuddy-anna/blob/main/PRIVACY.md"
 }
