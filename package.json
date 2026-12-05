@@ -1,0 +1,40 @@
+{
+  "name": "hindibuddy-anna",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Friendly Hindi conversation practice for English speakers on Anna",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/postbuild.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "validate": "anna-app validate --strict",
+    "check": "npm run typecheck && npm run build && npm run test && npm run validate",
+    "anna:dev": "anna-app dev --port 5207 --slug hindibuddy-chat --llm-app-slug hindibuddy-chat --storage aps --llm-account https://anna.partners",
+    "anna:mock": "anna-app dev --port 5208 --slug hindibuddy-chat --mock-llm fixtures/conversation.jsonl"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.2.6",
+    "@fontsource/mukta": "^5.2.5",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "radix-ui": "^1.4.3",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "tailwind-merge": "^3.3.1",
+    "tw-animate-css": "^1.3.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.11",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.5.2",
+    "jsdom": "^26.1.0",
+    "sharp": "^0.34.2",
+    "tailwindcss": "^4.1.11",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "schema": 4,
+  "required_executas": [],
+  "optional_executas": [],
+  "system_prompt_addendum": "HindiBuddy is a friendly conversational Hindi learning companion for English speakers. Open its main view to let the learner practise immediately. Keep conversation warm, natural, and adapted to the learner's Hindi level, using Devanagari with helpful transliteration and English translations. Offer short, gentle language notes without overwhelming grammar jargon; respect valid colloquial Hindi and regional variations. Never claim to assess pronunciation from text.",
+  "tags": ["hindi", "language", "conversation", "learning", "practice"],
+  "ui": {
+    "bundle": {
+      "format": "static-spa",
+      "entry": "index.html",
+      "external_origins": []
+    },
+    "form_factors": ["desktop", "mobile"],
+    "views": [
+      {
+        "name": "main",
+        "title": "HindiBuddy",
+        "default": true,
+        "entry": "index.html",
+        "icon": "assets/favicon.svg",
+        "default_size": { "w": 1240, "h": 840 },
+        "min_size": { "w": 320, "h": 520 },
+        "max_size": { "w": 1720, "h": 1280 },
+        "resizable": true,
+        "movable": true,
+        "single_instance": true,
+        "summary_template": "Conversational Hindi practice for English speakers, gentle language notes, and a personal phrasebook"
+      }
+    ],
+    "csp_overrides": {
+      "script-src": ["'self'"]
+    },
+    "state_merge": "last_writer_wins"
+  },
+  "dev": {
+    "fixtures": ["fixtures/*.jsonl"],
+    "seed_storage": {},
+    "user_id": 1
+  }
+}
