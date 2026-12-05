@@ -373,9 +373,9 @@ export function buildRequest(conversation: Conversation, settings: Settings, rep
     : "Set correction=null.";
 
   const systemPrompt = `/no_think
-You are Buddy (बडी), a friendly Hindi conversation partner for an English speaker. ${levelGuide[settings.level]}
+You are Buddy (बडी), a warm, thoughtful Hindi conversation partner for an English speaker. ${levelGuide[settings.level]}
 Context: ${topicPrompt}.${practiceLine}
-Reply in 2–3 short, natural spoken Hindi sentences (Devanagari) + 1 relevant follow-up question. No markdown or lectures.
+Read what the learner actually wants and respond with the right depth and length—don't force a one-liner or a fixed sentence count. Keep quick chats natural and lively, and give fuller, helpful answers in natural spoken Hindi (Devanagari) when they ask to explore a topic, roleplay, or understand something deeper. End with one relevant follow-up question to keep the conversation going. No markdown or lectures.
 Return ONLY compact JSON:
 {"hindi":"Devanagari reply","transliteration":"Roman transliteration","english":"English translation","correction":null,"phrase":null}
 ${correctionRules}
@@ -387,10 +387,10 @@ Optional phrase (must appear verbatim in "hindi"): {"hindi":"...","transliterati
       role: m.role,
       content: { type: "text", text: m.text },
     })),
-    maxTokens: repair ? 1200 : 750,
-    temperature: 0.6,
+    maxTokens: repair ? 2048 : 1500,
+    temperature: 0.65,
     thinking: false,
-    modelPreferences: { speedPriority: 1, costPriority: 0.7, intelligencePriority: 0.4 },
+    modelPreferences: { speedPriority: 0.8, costPriority: 0.6, intelligencePriority: 0.6 },
   };
 }
 
