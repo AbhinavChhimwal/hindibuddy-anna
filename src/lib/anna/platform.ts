@@ -35,12 +35,6 @@ interface AnnaRuntimeClient {
   llm?: {
     complete(args: unknown, opts?: { timeoutMs?: number }): Promise<unknown>;
   };
-  audio?: {
-    transcribe(
-      args: { audioBase64: string; format: string; language?: string },
-      opts?: { timeoutMs?: number },
-    ): Promise<unknown>;
-  };
 }
 
 export function unwrap<T = Record<string, unknown>>(response: unknown): T {
@@ -227,15 +221,5 @@ export class Platform {
       }
     }
     throw lastError;
-  }
-
-  async transcribeAudio(audioBase64: string, format: string): Promise<string> {
-    if (!this.anna?.audio?.transcribe) {
-      throw new Error("Speech-to-text is not available in this browser.");
-    }
-    const result = unwrap<{ text?: string }>(
-      await this.anna.audio.transcribe({ audioBase64, format }, { timeoutMs: 30000 }),
-    );
-    return typeof result?.text === "string" ? result.text.trim() : "";
   }
 }

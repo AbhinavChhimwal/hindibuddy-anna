@@ -462,8 +462,6 @@ export function App() {
               onSavePhrase={handleSavePhrase}
               onOpenMenu={() => setMobileMenuOpen(true)}
               onOpenOptions={() => setModal("chat-options")}
-              onTranscribeAudio={(b64, fmt) => platform.transcribeAudio(b64, fmt)}
-              onNotify={(msg) => showToast(msg)}
             />
           ) : (
             <PhrasebookView
