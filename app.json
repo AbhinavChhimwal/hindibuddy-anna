@@ -7,6 +7,15 @@
   "changelog": "First release: adaptive Hindi conversation practice, Devanagari + transliteration + English translation, gentle language notes, saved conversations, searchable phrasebook, and export.",
   "category": "education",
   "logo_file": "listing-assets/hindibuddy-logo.png",
+  "screenshots": [
+    "listing-assets/01-conversation.jpg",
+    "listing-assets/02-gentle-feedback.jpg",
+    "listing-assets/03-phrasebook.jpg",
+    "listing-assets/04-preferences.jpg",
+    "listing-assets/05-mobile-chat.jpg",
+    "listing-assets/06-mobile-menu.jpg",
+    "listing-assets/07-levels.jpg"
+  ],
   "homepage_url": "https://github.com/AbhinavChhimwal/hindibuddy-anna",
   "support_url": "https://github.com/AbhinavChhimwal/hindibuddy-anna/issues",
   "privacy_url": "https://github.com/AbhinavChhimwal/hindibuddy-anna/blob/main/PRIVACY.md"
