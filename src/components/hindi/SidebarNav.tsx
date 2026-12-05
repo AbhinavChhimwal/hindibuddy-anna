@@ -45,12 +45,12 @@ export function SidebarNav({
           onClick={() => onNavigate("chat")}
           className="group flex items-center gap-3 text-left focus-visible:outline-none"
         >
-          <span
+          <img
+            src="./assets/logo.png"
+            alt=""
             aria-hidden="true"
-            className="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-ink font-hindi text-lg font-bold text-paper shadow-[2px_2px_0_0_var(--ll-marker)] transition-transform group-hover:-rotate-2"
-          >
-            हि
-          </span>
+            className="size-10 shrink-0 rounded-xl border border-pencil-mark/45 bg-paper object-cover shadow-xs transition-transform group-hover:-rotate-2"
+          />
           <span className="flex flex-col leading-tight">
             <span className="font-hand text-xl font-bold tracking-tight text-ink">
               hindibuddy

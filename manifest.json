@@ -18,7 +18,7 @@
         "title": "HindiBuddy",
         "default": true,
         "entry": "index.html",
-        "icon": "assets/favicon.svg",
+        "icon": "assets/logo.png",
         "default_size": { "w": 1240, "h": 840 },
         "min_size": { "w": 320, "h": 520 },
         "max_size": { "w": 1720, "h": 1280 },
