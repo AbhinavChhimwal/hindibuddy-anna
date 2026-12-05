@@ -35,6 +35,12 @@ interface AnnaRuntimeClient {
   llm?: {
     complete(args: unknown, opts?: { timeoutMs?: number }): Promise<unknown>;
   };
+  audio?: {
+    transcribe(
+      args: { audioBase64: string; format: string; language?: string },
+      opts?: { timeoutMs?: number },
+    ): Promise<unknown>;
+  };
 }
 
 export function unwrap<T = Record<string, unknown>>(response: unknown): T {
@@ -124,8 +130,7 @@ export class Platform {
     if (!index) return normalizeStore();
     if (
       index.version !== 1 ||
-      !Array.isArray(index.conversationIds) ||
-      index.conversationIds.length > LIMITS.conversations
+      !Array.isArray(index.conversationIds)
     ) {
       throw new Error("Saved practice format is not supported.");
     }
@@ -168,9 +173,6 @@ export class Platform {
   }
 
   async saveSnapshot(store: Store): Promise<void> {
-    if (store.conversations.length > LIMITS.conversations) {
-      throw new Error("Your chat history is full. Remove a chat before starting another.");
-    }
     if (!this.anna) {
       localStorage.setItem(LOCAL_KEY, JSON.stringify(store));
       return;
@@ -225,5 +227,15 @@ export class Platform {
       }
     }
     throw lastError;
+  }
+
+  async transcribeAudio(audioBase64: string, format: string): Promise<string> {
+    if (!this.anna?.audio?.transcribe) {
+      throw new Error("Speech-to-text is not available in this browser.");
+    }
+    const result = unwrap<{ text?: string }>(
+      await this.anna.audio.transcribe({ audioBase64, format }, { timeoutMs: 30000 }),
+    );
+    return typeof result?.text === "string" ? result.text.trim() : "";
   }
 }

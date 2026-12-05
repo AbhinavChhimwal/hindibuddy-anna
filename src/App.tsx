@@ -188,12 +188,6 @@ export function App() {
         if (!text) return;
 
         if (currentFresh) {
-          if (nextStore.conversations.length >= LIMITS.conversations) {
-            showToast(
-              `Your history has ${LIMITS.conversations} chats. Delete one before starting another.`,
-            );
-            return;
-          }
           conv = structuredClone(currentFresh);
           nextStore.conversations.unshift(conv);
           nextStore.activeId = conv.id;
@@ -468,6 +462,8 @@ export function App() {
               onSavePhrase={handleSavePhrase}
               onOpenMenu={() => setMobileMenuOpen(true)}
               onOpenOptions={() => setModal("chat-options")}
+              onTranscribeAudio={(b64, fmt) => platform.transcribeAudio(b64, fmt)}
+              onNotify={(msg) => showToast(msg)}
             />
           ) : (
             <PhrasebookView

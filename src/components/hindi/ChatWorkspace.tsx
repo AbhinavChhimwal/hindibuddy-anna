@@ -34,6 +34,46 @@ interface ChatWorkspaceProps {
   onSavePhrase: (messageId: string) => void;
   onOpenMenu: () => void;
   onOpenOptions: () => void;
+  onTranscribeAudio?: (audioBase64: string, format: string) => Promise<string>;
+  onNotify?: (message: string) => void;
+}
+
+type SpeechRecLike = {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  onresult: ((ev: { resultIndex: number; results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null;
+  onerror: ((ev: { error?: string }) => void) | null;
+  onend: (() => void) | null;
+  start(): void;
+  stop(): void;
+};
+
+function MicSvg({ active }: { active: boolean }) {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {active ? (
+        <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" />
+      ) : (
+        <>
+          <rect x="9" y="2.5" width="6" height="11" rx="3" />
+          <path d="M5 10.5a7 7 0 0 0 14 0" />
+          <path d="M12 17.5v4" />
+          <path d="M8.5 21.5h7" />
+        </>
+      )}
+    </svg>
+  );
 }
 
 export function ChatWorkspace({
@@ -55,9 +95,19 @@ export function ChatWorkspace({
   onSavePhrase,
   onOpenMenu,
   onOpenOptions,
+  onTranscribeAudio,
+  onNotify,
 }: ChatWorkspaceProps) {
   const logRef = React.useRef<HTMLDivElement>(null);
   const textareaRef = React.useRef<HTMLTextAreaElement>(null);
+  const [listening, setListening] = React.useState(false);
+  const [transcribing, setTranscribing] = React.useState(false);
+  const [speechLang, setSpeechLang] = React.useState<"hi-IN" | "en-IN">("hi-IN");
+  const recognitionRef = React.useRef<SpeechRecLike | null>(null);
+  const recorderRef = React.useRef<MediaRecorder | null>(null);
+  const baseDraftRef = React.useRef("");
+  const draftRef = React.useRef(draft);
+  draftRef.current = draft;
 
   const hasPractice = Boolean(conversation?.messages.some((m) => m.role === "user"));
   const failed = conversation?.messages.at(-1)?.status === "failed";
@@ -82,6 +132,141 @@ export function ChatWorkspace({
     el.style.height = "auto";
     el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
   }, [draft]);
+
+  const stopListening = React.useCallback(() => {
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch {
+        // ignore stop errors
+      }
+      recognitionRef.current = null;
+    }
+    if (recorderRef.current && recorderRef.current.state !== "inactive") {
+      try {
+        recorderRef.current.stop();
+      } catch {
+        // ignore stop errors
+      }
+    }
+    setListening(false);
+  }, []);
+
+  React.useEffect(() => () => stopListening(), [stopListening]);
+
+  const startMediaRecorderFallback = async () => {
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      onNotify?.("Microphone dictation is not supported in this browser.");
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const chunks: BlobPart[] = [];
+      const recorder = new MediaRecorder(stream);
+      recorderRef.current = recorder;
+      recorder.ondataavailable = (ev) => {
+        if (ev.data.size > 0) chunks.push(ev.data);
+      };
+      recorder.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        recorderRef.current = null;
+        setListening(false);
+        const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+        if (blob.size < 400 || !onTranscribeAudio) return;
+        setTranscribing(true);
+        try {
+          const base64 = await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+              const res = String(reader.result || "");
+              resolve(res.includes(",") ? res.split(",")[1] : res);
+            };
+            reader.onerror = () => reject(new Error("Could not read audio."));
+            reader.readAsDataURL(blob);
+          });
+          const transcript = await onTranscribeAudio(base64, "webm");
+          if (transcript) {
+            const prefix = draftRef.current.trim();
+            const joined = prefix ? `${prefix} ${transcript}` : transcript;
+            onDraftChange(joined.slice(0, LIMITS.input));
+          }
+        } catch {
+          onNotify?.("Could not transcribe audio. You can still type your message.");
+        } finally {
+          setTranscribing(false);
+        }
+      };
+      recorder.start();
+      setListening(true);
+    } catch {
+      onNotify?.("Microphone permission was denied or unavailable.");
+      setListening(false);
+    }
+  };
+
+  const toggleMic = () => {
+    if (listening) {
+      stopListening();
+      return;
+    }
+    if (unavailable || transcribing) return;
+
+    const win = window as unknown as {
+      SpeechRecognition?: new () => SpeechRecLike;
+      webkitSpeechRecognition?: new () => SpeechRecLike;
+    };
+    const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
+
+    if (!SpeechRec) {
+      void startMediaRecorderFallback();
+      return;
+    }
+
+    try {
+      const rec = new SpeechRec();
+      rec.lang = speechLang;
+      rec.interimResults = true;
+      rec.continuous = true;
+      baseDraftRef.current = draftRef.current.trim();
+
+      rec.onresult = (event) => {
+        let finalText = "";
+        let interimText = "";
+        for (let i = 0; i < event.results.length; i++) {
+          const res = event.results[i];
+          const text = res[0]?.transcript || "";
+          if (res.isFinal) finalText += text + " ";
+          else interimText += text;
+        }
+        const spoken = `${finalText}${interimText}`.trim();
+        const combined = baseDraftRef.current
+          ? `${baseDraftRef.current} ${spoken}`.trim()
+          : spoken;
+        onDraftChange(combined.slice(0, LIMITS.input));
+      };
+
+      rec.onerror = (ev) => {
+        if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
+          onNotify?.("Microphone access was denied. Please allow mic permission in your browser.");
+        } else if (ev.error !== "aborted" && ev.error !== "no-speech") {
+          onNotify?.("Could not hear clearly. Please try again or type your message.");
+        }
+        setListening(false);
+        recognitionRef.current = null;
+      };
+
+      rec.onend = () => {
+        setListening(false);
+        recognitionRef.current = null;
+      };
+
+      recognitionRef.current = rec;
+      rec.start();
+      setListening(true);
+    } catch {
+      void startMediaRecorderFallback();
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -275,9 +460,39 @@ export function ChatWorkspace({
               value={draft}
               onChange={(e) => onDraftChange(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Write in Hindi, Hinglish, or English…"
+              placeholder={
+                listening
+                  ? `Listening (${speechLang === "hi-IN" ? "Hindi / Hinglish" : "English"})…`
+                  : transcribing
+                    ? "Transcribing your voice…"
+                    : "Write or speak in Hindi, Hinglish, or English…"
+              }
               className="font-hindi max-h-36 min-h-9 flex-1 resize-none bg-transparent py-1 text-base text-ink placeholder:text-pencil-text focus:outline-none disabled:opacity-50"
             />
+            <button
+              type="button"
+              disabled={unavailable || listening}
+              onClick={() =>
+                setSpeechLang((prev) => (prev === "hi-IN" ? "en-IN" : "hi-IN"))
+              }
+              title="Switch voice input language (Hindi/Hinglish or English)"
+              aria-label={`Voice input language: ${speechLang === "hi-IN" ? "Hindi or Hinglish" : "English"}. Click to switch.`}
+              className="shrink-0 rounded-lg border border-pencil-mark/45 bg-slip px-2 py-1 font-hand text-xs font-bold text-ink-soft hover:border-ink hover:text-ink disabled:opacity-50"
+            >
+              {speechLang === "hi-IN" ? "हि/Hi" : "En"}
+            </button>
+            <Button
+              type="button"
+              size="icon"
+              variant={listening ? "destructive" : "outline"}
+              disabled={unavailable || transcribing}
+              onClick={toggleMic}
+              aria-label={listening ? "Stop voice input" : "Speak message"}
+              aria-pressed={listening}
+              className={cn(listening && "animate-pulse")}
+            >
+              <MicSvg active={listening} />
+            </Button>
             <Button
               type="submit"
               size="icon"

@@ -2,7 +2,7 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Badge } from "@/components/ui/badge";
-import { LIMITS, type Conversation } from "@/lib/hindi/core";
+import { type Conversation } from "@/lib/hindi/core";
 import { cn } from "@/lib/utils";
 
 interface SidebarNavProps {
@@ -121,11 +121,7 @@ export function SidebarNav({
 
       <div className="flex items-center justify-between pt-2 text-[11px] font-medium tracking-wider text-pencil-text uppercase">
         <span>Recent conversations</span>
-        {conversations.length > 0 ? (
-          <span>
-            {conversations.length}/{LIMITS.conversations}
-          </span>
-        ) : null}
+        {conversations.length > 0 ? <span>{conversations.length}</span> : null}
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto pr-1">
