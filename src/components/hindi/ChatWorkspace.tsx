@@ -201,12 +201,14 @@ export function ChatWorkspace({
     } catch (err) {
       const name = err instanceof Error ? err.name : "Error";
       const msg = err instanceof Error ? err.message : String(err);
-      const fp = (
-        document as unknown as {
-          featurePolicy?: { allowsFeature?: (f: string) => boolean };
-        }
-      ).featurePolicy?.allowsFeature?.("microphone");
-      onNotify?.(`Mic blocked (${name}: ${msg || "denied"}; iframePolicy=${String(fp)}).`);
+      let permState = "unknown";
+      try {
+        const perm = await navigator.permissions?.query?.({ name: "microphone" as PermissionName });
+        if (perm?.state) permState = perm.state;
+      } catch {
+        // ignore permissions query errors
+      }
+      onNotify?.(`Mic blocked (${name}: ${msg || "denied"}; perm=${permState}).`);
       setListening(false);
     }
   };
@@ -223,8 +225,11 @@ export function ChatWorkspace({
       webkitSpeechRecognition?: new () => SpeechRecLike;
     };
     const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
+    const inIframe = window.parent !== window;
 
-    if (!SpeechRec) {
+    // Inside an iframe, call getUserMedia directly on click so user activation is preserved
+    // and we use Anna's host STT (anna.audio.transcribe) instead of iframe-blocked SpeechRecognition.
+    if (!SpeechRec || (inIframe && onTranscribeAudio)) {
       void startMediaRecorderFallback();
       return;
     }
