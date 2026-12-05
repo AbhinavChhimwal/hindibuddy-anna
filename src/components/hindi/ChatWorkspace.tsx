@@ -198,8 +198,15 @@ export function ChatWorkspace({
       };
       recorder.start();
       setListening(true);
-    } catch {
-      onNotify?.("Microphone permission was denied or unavailable.");
+    } catch (err) {
+      const name = err instanceof Error ? err.name : "";
+      if (name === "NotAllowedError" || name === "SecurityError") {
+        onNotify?.(
+          "Microphone is blocked by the browser or container iframe. On anna.partners, ensure mic is allowed for anna.partners; in local `anna-app dev`, open the iframe directly or test on anna.partners.",
+        );
+      } else {
+        onNotify?.("Microphone is unavailable on this device.");
+      }
       setListening(false);
     }
   };
@@ -246,13 +253,19 @@ export function ChatWorkspace({
       };
 
       rec.onerror = (ev) => {
-        if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
+        setListening(false);
+        recognitionRef.current = null;
+        if (ev.error === "not-allowed" || ev.error === "service-not-allowed" || ev.error === "network") {
+          // Chromium often blocks Web SpeechRecognition inside iframes even when getUserMedia is allowed;
+          // fall back to MediaRecorder + Anna audio.transcribe.
+          if (onTranscribeAudio) {
+            void startMediaRecorderFallback();
+            return;
+          }
           onNotify?.("Microphone access was denied. Please allow mic permission in your browser.");
         } else if (ev.error !== "aborted" && ev.error !== "no-speech") {
           onNotify?.("Could not hear clearly. Please try again or type your message.");
         }
-        setListening(false);
-        recognitionRef.current = null;
       };
 
       rec.onend = () => {
