@@ -199,14 +199,14 @@ export function ChatWorkspace({
       recorder.start();
       setListening(true);
     } catch (err) {
-      const name = err instanceof Error ? err.name : "";
-      if (name === "NotAllowedError" || name === "SecurityError") {
-        onNotify?.(
-          "Microphone is blocked by the browser or container iframe. On anna.partners, ensure mic is allowed for anna.partners; in local `anna-app dev`, open the iframe directly or test on anna.partners.",
-        );
-      } else {
-        onNotify?.("Microphone is unavailable on this device.");
-      }
+      const name = err instanceof Error ? err.name : "Error";
+      const msg = err instanceof Error ? err.message : String(err);
+      const fp = (
+        document as unknown as {
+          featurePolicy?: { allowsFeature?: (f: string) => boolean };
+        }
+      ).featurePolicy?.allowsFeature?.("microphone");
+      onNotify?.(`Mic blocked (${name}: ${msg || "denied"}; iframePolicy=${String(fp)}).`);
       setListening(false);
     }
   };
